@@ -1,7 +1,5 @@
 package com.abel.wallpaper.handler;
 
-import static com.abel.wallpaper.WallpaperMod.LOG;
-
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
@@ -51,7 +49,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void writeChunkToNBT(Chunk chunk, NBTTagCompound nbt) {
-        LOG.debug("[ABEL] WallpaperDataManager.writeChunkToNBT chunk.x={} chunk.z={} world.isRemote={}", chunk.xPosition, chunk.zPosition, chunk.worldObj.isRemote);
         WallpaperTable wpt = IHasWallpaperTable.of(chunk).getWallpaperTable();
         if (wpt != null) {
             wpt.writeToNBT(nbt);
@@ -60,7 +57,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void readChunkFromNBT(Chunk chunk, NBTTagCompound nbt) {
-        LOG.debug("[ABEL] WallpaperDataManager.readChunkFromNBT chunk.x={} chunk.z={} world.isRemote={}", chunk.xPosition, chunk.zPosition, chunk.worldObj.isRemote);
         // Note: nbt may be null or empty. This is correctly handled by WallpaperTable.readFromNBT
         WallpaperTable wpt = new WallpaperTable();
         wpt.readFromNBT(nbt);
@@ -73,7 +69,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void cloneChunk(Chunk from, Chunk to) {
-        LOG.debug("[ABEL] WallpaperDataManager.cloneChunk from.x={} from.z={} to.x={} to.z={} world.isRemote={}", from.xPosition, from.zPosition, to.xPosition, to.zPosition, from.worldObj.isRemote);
         IHasWallpaperTable.of(to).setWallpaperTable(IHasWallpaperTable.of(from).getWallpaperTable());
     }
 
@@ -84,7 +79,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void writeToBuffer(Chunk chunk, int subChunkMask, boolean forceUpdate, ByteBuffer buffer) {
-        LOG.debug("[ABEL] WallpaperDataManager.writeToBuffer chunk.x={} chunk.z={} world.isRemote={} forceUpdate={}", chunk.xPosition, chunk.zPosition, chunk.worldObj.isRemote, forceUpdate);
 
         WallpaperTable wpt = IHasWallpaperTable.of(chunk).getWallpaperTable();
         if (wpt == null) {
@@ -96,7 +90,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void readFromBuffer(Chunk chunk, int subChunkMask, boolean forceUpdate, ByteBuffer buffer) {
-        LOG.debug("[ABEL] WallpaperDataManager.readFromBuffer chunk.x={} chunk.z={} world.isRemote={} forceUpdate={}", chunk.xPosition, chunk.zPosition, chunk.worldObj.isRemote, forceUpdate);
 
         WallpaperTable wpt;
         if (buffer.hasRemaining()) {
@@ -125,7 +118,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void writeBlockToPacket(Chunk chunk, int x, int y, int z, S23PacketBlockChange packet) {
-        LOG.debug("[ABEL] WallpaperDataManager.writeBlockToPacket x={} y={} z={} world.isRemote={}", x, y, z, chunk.worldObj.isRemote);
         // Note: x and z are local
 
         IBlockPacket myPacket = (IBlockPacket)packet;
@@ -140,7 +132,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
             return;
         }
 
-        LOG.debug("[ABEL] (WallpaperDataManager.readBlockFromPacket) faceWallpapers=[{} {} {} {} {} {}]", faceWallpapers[0], faceWallpapers[1], faceWallpapers[2], faceWallpapers[3], faceWallpapers[4], faceWallpapers[5]);
 
         for (int face = 0; face < 6; face++) {
             faceWallpapers[face] = wpt.getWallpaperEntry(x, y, z, face);
@@ -149,13 +140,11 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void readBlockFromPacket(Chunk chunk, int x, int y, int z, S23PacketBlockChange packet) {
-        LOG.debug("[ABEL] WallpaperDataManager.readBlockFromPacket x={} y={} z={} world.isRemote={}", x, y, z, chunk.worldObj.isRemote);
         // Note: x and z are local
 
         IBlockPacket myPacket = (IBlockPacket)packet;
         PaletteEntry[] faceWallpapers = myPacket.abel$getFaceWallpapers();
 
-        LOG.debug("[ABEL] (WallpaperDataManager.readBlockFromPacket) faceWallpapers=[{} {} {} {} {} {}]", faceWallpapers[0], faceWallpapers[1], faceWallpapers[2], faceWallpapers[3], faceWallpapers[4], faceWallpapers[5]);
 
         boolean hasWallpaper = false;
         for (int face = 0; face < 6; face++) {
@@ -167,7 +156,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
         WallpaperTable wpt = IHasWallpaperTable.of(chunk).getWallpaperTable();
         if (wpt == null) {
-            LOG.debug("[ABEL] (WallpaperDataManager.readBlockFromPacket) wpt=null hasWallpaper={}", hasWallpaper);
             if (!hasWallpaper) {
                 return;
             }
@@ -176,7 +164,6 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
             IHasWallpaperTable.of(chunk).setWallpaperTable(wpt);
         }
 
-        LOG.debug("[ABEL] (WallpaperDataManager.readBlockFromPacket) wpt={} faceWallpapers=[{} {} {} {} {} {}]", wpt, faceWallpapers[0], faceWallpapers[1], faceWallpapers[2], faceWallpapers[3], faceWallpapers[4], faceWallpapers[5]);
 
         boolean changed = false;
         for (int face = 0; face < 6; face++) {
@@ -203,12 +190,10 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void writeBlockPacketToBuffer(S23PacketBlockChange packet, PacketBuffer buffer) throws IOException {
-        LOG.debug("[ABEL] WallpaperDataManager.writeBlockPacketToBuffer");
 
         IBlockPacket myPacket = (IBlockPacket)packet;
         PaletteEntry[] faceWallpapers = myPacket.abel$getFaceWallpapers();
 
-        LOG.debug("[ABEL] (WallpaperDataManager.writeBlockPacketToBuffer) faceWallpapers=[{} {} {} {} {} {}]", faceWallpapers[0], faceWallpapers[1], faceWallpapers[2], faceWallpapers[3], faceWallpapers[4], faceWallpapers[5]);
 
         short mask = 0;
         for (int face = 0; face < 6; face++) {
@@ -227,12 +212,10 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
     @Override
     public void readBlockPacketFromBuffer(S23PacketBlockChange packet, PacketBuffer buffer) throws IOException {
-        LOG.debug("[ABEL] WallpaperDataManager.readBlockPacketFromBuffer");
 
         IBlockPacket myPacket = (IBlockPacket)packet;
         PaletteEntry[] faceWallpapers = myPacket.abel$getFaceWallpapers();
 
-        LOG.debug("[ABEL] (WallpaperDataManager.readBlockPacketFromBuffer) faceWallpapers=[{} {} {} {} {} {}]", faceWallpapers[0], faceWallpapers[1], faceWallpapers[2], faceWallpapers[3], faceWallpapers[4], faceWallpapers[5]);
 
         short mask = buffer.readShort();
         for (int face = 0; face < 6; face++) {
