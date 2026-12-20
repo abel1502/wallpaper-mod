@@ -107,7 +107,7 @@ public final class WallpaperDataManager implements DataManager.ChunkDataManager,
 
         if (chunk.worldObj.isRemote) {
             int sectionX = chunk.xPosition << 4;
-            int sectionZ = chunk.xPosition << 4;
+            int sectionZ = chunk.zPosition << 4;
             chunk.worldObj.markBlockRangeForRenderUpdate(
                 sectionX, 0, sectionZ,
                 sectionX + 15, 255, sectionZ + 15
